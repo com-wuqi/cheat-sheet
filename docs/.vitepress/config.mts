@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitepress'
 import { pagefindPlugin } from 'vitepress-plugin-pagefind'
 import { defineTeekConfig } from 'vitepress-theme-teek/config'
-import { customSearchQuery, filter, searchResultPageCount } from './pagefind-search.mjs'
+import { customSearchQuery, filter, searchResultPageCount, sort } from './pagefind-search.mjs'
 
 const teekConfig = defineTeekConfig({
   teekHome: false,
@@ -54,9 +54,23 @@ export default defineConfig({
   lastUpdated: true,
   vite: {
     plugins: [
+      {
+        name: 'teek-unused-iconfont',
+        enforce: 'pre',
+        transform(code, id) {
+          if (!id.split('?')[0].replaceAll('\\', '/').endsWith('/vitepress-theme-teek/index.css')) return
+
+          // Teek 1.6.3 ships this rule without its font files. The site uses SVG icons.
+          return code.replace(
+            /@font-face\s*\{\s*font-family:\s*iconfont\s*;\s*src:\s*url\(iconfont\.woff2\?[^}]+\}/g,
+            ''
+          )
+        }
+      },
       pagefindPlugin({
         forceLanguage: 'zh-cn',
         customSearchQuery,
+        sort,
         filter,
         pageResultCount: searchResultPageCount
       })

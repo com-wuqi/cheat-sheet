@@ -4,7 +4,7 @@
 
 ## 环境要求
 
-- Node.js >= 20（推荐 22，仓库内 `.nvmrc` 已指定）
+- Node.js >= 22.12.0（`.nvmrc` 指定 Node.js 22）
 - npm
 
 ## 本地开发
@@ -100,7 +100,7 @@ npm run check:search
 
 搜索使用 [Pagefind](https://pagefind.app/)（`vitepress-plugin-pagefind`），离线运行，支持中文。
 
-多词查询会优先展示包含全部关键词的小节。例如搜索 `git clone` 会定位到 Git 页面的「初始化与克隆」，而不是页面标题。该行为由 `docs/.vitepress/pagefind-search.mjs` 通过插件的 `pageResultCount`、`filter` 和 `customSearchQuery` 配置实现，不修改插件源码。
+多词查询按小节覆盖的关键词数量排序，每个匹配页面保留排在最前的小节。例如搜索 `git clone` 会定位到 Git 页面的「初始化与克隆」。排序和去重逻辑位于 `docs/.vitepress/pagefind-search.mjs`。
 
 注意：Pagefind 索引只在 `docs:build` 时生成，`npm run docs:dev` 下搜索不可用。要验证搜索，请先构建再预览：
 

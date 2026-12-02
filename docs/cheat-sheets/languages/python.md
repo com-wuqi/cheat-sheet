@@ -241,7 +241,15 @@ myproject/
 
 ## 常见陷阱
 
-- **可变默认参数。** 不要写 `def f(x=[]):` — 改用 `def f(x=None): x = x or []`。
+- **可变默认参数。** 默认值用 `None`，函数内用 `if x is None:` 初始化新列表。调用方显式传入的空列表也会保留。
+
+  ```python
+  def f(x=None):
+      if x is None:
+          x = []
+      return x
+  ```
+
 - **闭包晚绑定。** `[lambda: i for i in range(3)]` — 所有 lambda 都返回 `2`。要写成 `lambda i=i: i`。
 - **`is` 与 `==`。** `is` 判断的是同一性。只对 `is None`、`is True`、`is False` 使用。
 - **浮点数。** `0.1 + 0.2 != 0.3`。货币计算请用 `math.isclose` 或 `decimal.Decimal`。

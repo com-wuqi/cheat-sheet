@@ -4,7 +4,7 @@ import { readFile, readdir } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { extractFuzzyKeywordsFromExcerpts, formatPagefindResult } from '../node_modules/vitepress-plugin-pagefind/dist/search.mjs'
-import { customSearchQuery, filter, searchResultPageCount } from '../docs/.vitepress/pagefind-search.mjs'
+import { customSearchQuery, filter, searchResultPageCount, sort } from '../docs/.vitepress/pagefind-search.mjs'
 
 const dist = resolve('docs/.vitepress/dist')
 const pagefindDir = join(dist, 'pagefind')
@@ -45,7 +45,7 @@ async function searchAndFilter(query) {
   const results = await Promise.all(raw.results.map((result) => result.data()))
   const fuzzyKeywords = extractFuzzyKeywordsFromExcerpts(results, searchText)
   const formatted = results.flatMap((result) => formatPagefindResult(result, searchResultPageCount, fuzzyKeywords))
-  return { searchText, results, kept: formatted.filter(filter) }
+  return { results, kept: formatted.sort(sort).filter(filter) }
 }
 
 async function* walkJs(dir) {
@@ -75,6 +75,22 @@ try {
   const gitTitle = plainTitle(git.kept[0])
   assert.match(gitTitle, /Git 常用命令/, `搜索 "git" 的首条应是 Git 页面，实际为：${gitTitle}`)
   assert.doesNotMatch(gitTitle, /初始化与克隆/, `搜索 "git" 不应定位到「初始化与克隆」，实际为：${gitTitle}`)
+
+  const linuxShell = await searchAndFilter('linux shell')
+  const linuxShellPages = linuxShell.kept.map((item) => item.result.url)
+  assert.equal(linuxShellPages.length, new Set(linuxShellPages).size, '搜索 "linux shell" 每页只应保留一条')
+  assert.deepEqual(
+    new Set(linuxShellPages),
+    new Set(linuxShell.results.map((result) => result.url)),
+    '搜索 "linux shell" 应保留所有匹配页面'
+  )
+  assert.match(linuxShellPages[0], /cheat-sheets\/shell\/linux/, '搜索 "linux shell" 应优先显示 Linux 页面')
+  for (const path of ['shell/bash', 'languages/python']) {
+    assert.ok(
+      linuxShellPages.some((url) => url.includes(`/cheat-sheets/${path}`)),
+      `搜索 "linux shell" 应保留 ${path} 页面`
+    )
+  }
 
   let hasTerms = false
   let hasPageResultCount = false
